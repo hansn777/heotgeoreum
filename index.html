@@ -124,6 +124,7 @@ body.look #sign,body.look #side,body.look #track,body.look #road,body.look #map.
 #ask{position:absolute;inset:0;z-index:30;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 24px calc(24px + var(--sb))}#ask .face{width:150px;height:150px;margin-bottom:8px}#ask h2{font-size:24px;margin:0 0 6px}#ask p{color:var(--sub);max-width:290px}
 .hin{display:flex;align-items:center;gap:20px;margin:22px 0 8px}.hin .b{width:50px;min-height:50px;border-radius:50%;font-size:26px;font-weight:400;padding:0}.hin label{display:flex;align-items:baseline;gap:4px;border-bottom:2px solid var(--line)}.hin input{width:112px;border:0;padding:0;background:none;text-align:center;font:400 54px/1.2 var(--fd);user-select:text;-webkit-user-select:text;-moz-appearance:textfield}.hin input:focus{outline:0}.hin input::-webkit-inner-spin-button{appearance:none}.hin input::placeholder{color:var(--line)}.hin label span{font-size:18px;color:var(--sub)}#hs{min-height:24px;font-size:15px}#hgo{width:100%;max-width:340px;margin-top:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btns .b{padding-inline:8px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -920,7 +921,7 @@ function printData() { return {type:'FeatureCollection', features: []}; }
 const dur = ms => { const s = Math.max(1, Math.round(ms/1000)), m = Math.floor(s/60), h = Math.floor(m/60); return h ? `${fmt(h)}시간 ${m%60}분` : m ? `${m}분 ${s%60}초` : `${s}초`; };
 const span = ms => { const m = Math.round(ms/6e4), h = Math.floor(m/60), d = Math.floor(h/24); return d ? `${d}일 ${h%24}시간` : h ? `${h}시간 ${m%60}분` : `${m}분`; };
 if (trip) { setLine(dec(trip.line)); S.pos = at(walked).p; trip.from ??= S.place ?? '출발한 곳'; trip.t0 ??= Date.now(); trip.cps ??= []; }
-let tgt = S.pos ? 'to' : 'from', cand = null; const aim = t => { tgt = t === 'to' && !S.pos ? 'from' : t; $('q').placeholder = tgt === 'to' ? '어디까지 헛걸음할까요?' : S.pos ? '택시로 어디 갈까요?' : '어디서 시작할까요?'; $('gps').hidden = tgt === 'to'; };
+let tgt = S.pos ? 'to' : 'from', cand = null; const aim = t => { tgt = t === 'to' && !S.pos ? 'from' : t; $('q').placeholder = tgt === 'to' ? '어디까지 헛걸음할까요?' : S.pos ? '택시로 어디 갈까요?' : '어디서 시작할까요?'; $('gps').hidden = false; };
 night = isNight(S.pos ?? [127, 37.5]);
 const map = new maplibregl.Map({container: 'map', style: style(night), center: S.pos ?? [127.0, 37.54], zoom: S.pos ? 16 : 10, maxZoom: 21, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: true, trackResize: true});
 map.touchZoomRotate.disableRotation(); map.keyboard.disable();
@@ -945,7 +946,7 @@ document.querySelectorAll('.sheet').forEach(el => { let d = null; const move = (
   el.addEventListener('pointerdown', e => { if (!e.target.closest('input')) d = {x: e.clientX, y: e.clientY, y1: e.clientY, t: performance.now(), v: 0, h: 0}; }); addEventListener('pointermove', e => move(e.clientX, e.clientY)); addEventListener('pointerup', end); addEventListener('pointercancel', end); });
 const layout = () => { const w = isWalk(), cl = cur === 'closet', c = document.body.classList; c.toggle('night', night); c.toggle('walk', w); c.toggle('idle', mode === 'idle'); c.toggle('mapv', mode === 'walk' && view === 2);
   $('map').classList.toggle('mini', w && view !== 2 && !path); $('map').classList.toggle('off', cl || (mode === 'arrived' && !path)); $('scrim').hidden = !cur || cl || logOpen || $(cur).classList.contains('page'); $('scrim').classList.toggle('clear', cur === 'menu'); const hud1 = mode === 'walk' && !cl && !logOpen; $('miniBtn').hidden = !hud1 || view === 2; $('track').hidden = $('side').hidden = !hud1; $('bMenu').hidden = !(hud1 || mode === 'idle') || cl || logOpen; $('mWalk').hidden = mode !== 'walk'; $('credit').hidden = !w; $('sign').hidden = cl || logOpen || mode === 'arrived'; $('top').hidden = cl || w || logOpen || mode === 'preview'; $('tap').hidden = mode !== 'walk' || cl || view === 2 || logOpen; lookUi(); if (!hud1) $('road').hidden = true; map.resize(); };
-const ask = () => { if (S.pos && tgt === 'to') sign(`<div class="here"><button class="f" data-do="me" aria-label="캐릭터 바꾸기"><img class="face" src="${face}" alt=""></button><div><small>지금 여기</small><h1></h1></div><button class="b" data-do="taxi">택시</button><button class="b go" data-do="goals">목표</button></div>`), title(S.place ?? '걷다 멈춘 곳'); else if (S.pos) sign('<h1>택시로 어디 갈까요?</h1><p>검색하거나 지도를 눌러요. 탄 횟수는 기록에 남아요.</p><div class="btns"><button class="b" data-do="cancel">그냥 걸을게요</button></div>'); else sign('<h1>어디서 시작할까요?</h1><p>처음 한 번만 정해요. 다음엔 도착한 곳에서 이어져요. 검색하거나 지도를 눌러요.</p><div class="btns"><button class="b" data-do="seocho">서초역에서 맛보기</button></div>'); };
+const ask = () => { if (S.pos && tgt === 'to') sign(`<div class="here"><button class="f" data-do="me" aria-label="캐릭터 바꾸기"><img class="face" src="${face}" alt=""></button><div><small>지금 여기</small><h1></h1></div><button class="b" data-do="taxi">택시</button><button class="b go" data-do="goals">목표</button></div>`), title(S.place ?? '걷다 멈춘 곳'); else if (S.pos) sign('<h1>택시로 어디 갈까요?</h1><p>검색하거나 지도를 눌러요. 탄 횟수는 기록에 남아요.</p><div class="btns"><button class="b" data-do="cancel">그냥 걸을게요</button><button class="b go" data-do="gps">내 위치로</button></div>'); else sign('<h1>어디서 시작할까요?</h1><p>처음 한 번만 정해요. 다음엔 도착한 곳에서 이어져요. 검색하거나 지도를 눌러요.</p><div class="btns"><button class="b" data-do="seocho">서초역 맛보기</button><button class="b go" data-do="gps">내 위치에서</button></div>'); };
 const go = m => { mode = m; $('results').hidden = true; document.body.classList.remove('find'); looking = false; comboOff(); view = 0; if (cur) closeSheet();
   if (S.pos) me.setLngLat(S.pos).addTo(map); layout();
   if (m === 'idle') { pin.remove(); plan = pick = cand = null; paint(); $('q').value = ''; aim('to'); ask(); }
@@ -979,7 +980,10 @@ $('search').addEventListener('submit', async e => { e.preventDefault(); const I 
 
 map.on('click', e => { if (mode === 'walk' && view === 2 && !logOpen) return setView(0); if (logOpen) return; if (mode === 'idle' || mode === 'preview') { if (document.body.classList.contains('find')) return endFind(); if (cur) return closeSheet(); choose([e.lngLat.lng, e.lngLat.lat]); } });
 $('q').addEventListener('focus', () => { document.body.classList.add('find'); $('qx').hidden = false; $('gps').hidden = true; }); const endFind = () => { ++job; $('q').value = ''; $('q').blur(); $('results').hidden = true; document.body.classList.remove('find'); $('qx').hidden = true; aim(tgt); }; $('qx').addEventListener('pointerdown', e => e.preventDefault()); $('qx').onclick = endFind;
-$('gps').onclick = () => { if (!navigator.geolocation) return toast('이 브라우저는 위치를 알려주지 않아요'); toast('위치를 찾는 중'); navigator.geolocation.getCurrentPosition(g => { const p = [g.coords.longitude, g.coords.latitude]; map.jumpTo({center: p, zoom: 16}); choose(p); }, () => toast('위치를 못 받았어요. 검색하거나 지도를 눌러 주세요', 4000), {timeout: 10000}); };
+const locate = () => { if (!navigator.geolocation) return toast('이 브라우저는 위치를 알려주지 않아요'); const id = ++job, stop = t => { if (id !== job) return; ask(); toast(t, 5200); }; $('q').blur(); $('results').hidden = true; document.body.classList.remove('find');
+  sign('<h1>내 위치를 찾는 중</h1><p>위치를 써도 되냐고 물으면 허용을 눌러요.</p><div class="btns"><button class="b" data-do="cancel">취소</button></div>');
+  navigator.geolocation.getCurrentPosition(g => { if (id !== job) return; const p = [g.coords.longitude, g.coords.latitude]; map.jumpTo({center: p, zoom: 16}); choose(p); }, e => stop(e.code === 1 ? '위치 사용이 꺼져 있어요. 폰 설정에서 허용하거나 지도를 눌러 주세요' : '위치를 못 찾았어요. 다시 해 보거나 지도를 눌러 주세요'), {enableHighAccuracy: true, timeout: 12000, maximumAge: 3000}); };
+$('gps').onclick = locate;
 async function choose(p, name) { endFind(); const id = ++job;
   if (tgt === 'from') { pin.setLngLat(p).addTo(map); sign('<h1>위치 확인 중</h1>'); name ??= await nameOf(p) || '찍은 곳'; if (id !== job) return; cand = {p, name}; sign(`<h1></h1><p>${S.pos ? '내리면 여기가 새 위치가 돼요.' : '다음엔 도착한 곳에서 이어져요.'}</p><div class="btns"><button class="b" data-do="cancel">취소</button><button class="b go" data-do="here">${S.pos ? '여기 내리기' : '여기서 시작'}</button></div>`); title(name); return; }
   pin.setLngLat(p).addTo(map); if (mode === 'preview') { mode = 'idle'; plan = null; paint(); layout(); }
@@ -998,6 +1002,7 @@ function offer(pts, straight, goal) { pts = dec(enc(pts)); let m = 0; for (let i
 $('signIn').addEventListener('click', e => { const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
   if (d === 'cancel') { job++; go('idle'); if (S.pos) map.jumpTo({center: S.pos, zoom: 16}); }
   if (d === 'me') OPEN.closet(); if (d === 'goals') OPEN.goals();
+  if (d === 'gps') locate();
   if (d === 'taxi') { aim('from'); ask(); }
   if (d === 'here') { if (S.pos) { S.taxi++; S.clean = 0; } S.pos = cand.p; S.place = cand.name; saveMe(); go('idle'); map.jumpTo({center: S.pos, zoom: 16}); toast(S.taxi ? `택시 ${S.taxi}번째` : '이제 목적지를 골라요'); }
   if (d === 'seocho') { S.pos = SP(612, 215); S.place = '공소청 앞'; saveMe(); go('idle'); map.jumpTo({center: S.pos, zoom: 16}); choose(SP(757, 596), '서초역 3번 출구'); }
