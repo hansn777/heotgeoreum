@@ -271,6 +271,7 @@ const style = night => { const c = night ? {bg:'#1b2027',green:'#212c28',water:'
 // ───────── 3D 세계 ─────────
 let THREE; try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'); } catch { }
 if (!THREE || !window.maplibregl) { $('splash')?.remove(); $('signIn').innerHTML = '<h1>게임을 불러오지 못했어요</h1><p>인터넷 연결을 확인하고, 크롬이나 사파리에서 열어 주세요.</p>'; throw new Error('library missing'); }
+if (!document.createElement('canvas').getContext('webgl2')) { $('splash')?.remove(); $('signIn').innerHTML = '<h1>이 브라우저에서는 3D를 못 그려요</h1><p>크롬이나 사파리 최신 버전에서 열어 주세요. 그래도 안 되면 브라우저 설정에서 하드웨어 가속을 켜 주세요.</p>'; throw new Error('no webgl'); }
 const V3 = THREE.Vector3, renderer = new THREE.WebGLRenderer({canvas: $('stage'), antialias: true, alpha: true, powerPreference: 'high-performance'});
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 let quality = Math.min(devicePixelRatio || 1, 1.75);
