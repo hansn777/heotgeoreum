@@ -5,3 +5,5 @@
 https://hansn777.github.io/heotgeoreum/
 
 지도 © OpenStreetMap, OpenFreeMap, OpenMapTiles
+
+발소리는 CC0 녹음(Kenney, OpenGameArt)을 섞어 만들었습니다.
